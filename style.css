@@ -587,12 +587,12 @@ dialog:has(.completed-history-list){max-height:78dvh;overflow:auto}
 
 #home .quick-note-fab{position:fixed;z-index:8;right:max(16px,calc((100vw - 540px)/2));bottom:calc(80px + var(--safe-bottom));width:46px;height:46px;min-width:46px;border-radius:50%;color:var(--accent);background:color-mix(in srgb,var(--card) 94%,var(--bg));border:1px solid var(--glass-border);display:grid;place-items:center}
 #home{padding-bottom:54px}
-dialog.quick-note-sheet .editor-heading{display:flex;align-items:center;gap:8px}
-dialog.quick-note-sheet .editor-heading h2{flex:1;text-align:left;margin:0;font-size:20px}
-dialog.quick-note-sheet .editor-close{position:static;display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0}
-dialog.quick-note-sheet .editor-close svg{width:16px;height:16px}
-.quick-note-switch{background:transparent;color:var(--accent);border:0;padding:4px;min-height:40px;box-shadow:none}
-.quick-note-sheet textarea{display:block;width:100%;min-height:104px;max-height:32dvh;resize:vertical;margin:0 0 10px;font-size:16px}
+dialog.quick-note-sheet .quick-note-header{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center;gap:3px;margin:0 0 12px}
+.quick-note-header h2{margin:0;min-width:0;font-size:clamp(17px,5vw,20px);line-height:1.2;overflow-wrap:anywhere}
+dialog.quick-note-sheet .quick-note-header button{position:static;display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;padding:0;margin:0;border:0;border-radius:50%;background:transparent;color:var(--muted);box-shadow:none}
+.quick-note-header button svg{width:20px;height:20px}
+dialog.quick-note-sheet textarea{display:block;box-sizing:border-box;width:100%;min-height:96px;max-height:32dvh;resize:vertical;margin:0 0 10px;font-size:16px}
+dialog.quick-note-sheet textarea:focus{outline:2px solid var(--accent);outline-offset:0}
 .quick-note-sheet .meta:empty,.heart-status:empty{display:none}
 .quick-note-row{padding:10px 0;border-bottom:1px solid var(--glass-border)}
 .quick-note-row p{white-space:pre-wrap;overflow-wrap:anywhere}
