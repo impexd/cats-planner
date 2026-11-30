@@ -78,6 +78,18 @@ async function unlock(){
 async function lock(manual=false){if(!device?.passkey)return;if(manual)try{sessionStorage.setItem(KEY+'-manual-lock','1')}catch{};document.body.classList.add('pwa-privacy');const old=token;token=null;try{storeDevice()}catch{};if(old)try{fetch(window.PLANNER_API+'/pwa/lock',{method:'POST',headers:{'Content-Type':'application/json','X-Planner-Session':old},body:'{}',cache:'no-store',keepalive:true,credentials:'omit'}).catch(()=>{})}catch{};location.reload();}
 function invalid(text){if(!standalone()||!token)return;token=null;if(device){try{storeDevice()}catch{}}document.body.classList.add('pwa-privacy');location.reload();}
 async function registerPasskey(){if(!window.PublicKeyCredential||!navigator.credentials)throw Error('Ключи доступа не поддерживаются в этом браузере');if(!await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())throw Error('Системная проверка пользователя недоступна');const c=await request('register-options',{},true);const response=credentialJSON(await navigator.credentials.create({publicKey:publicOptions(c.options,true)}));await request('register',{id:c.id,proof:c.proof,response},true);device.passkey=true;try{localStorage.removeItem(KEY);storeDevice()}catch{throw Error('Ключ создан, но устройство не сохранилось. При следующем входе потребуется Telegram.');}}
+async function disablePasskey(){
+ const current=device;
+ const state=await request('passkey-state',{},true);
+ if(state.enabled!==false){
+  const c=await request('unlock-options',{device:current.device});
+  const response=credentialJSON(await navigator.credentials.get({publicKey:publicOptions(c.options,false)}));
+  await request('disable-passkey',{id:c.id,proof:c.proof,response},true);
+ }
+ if(current!==device||!token)throw Error('Сессия изменилась. Войдите через Telegram.');
+ device.passkey=false;
+ try{storeDevice()}catch{throw Error('Ключ отключён. При следующем запуске войдите через Telegram.')}
+}
 async function pushEnable(){if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))throw Error('Web Push недоступен. На iPhone установите приложение на экран Домой.');if(await Notification.requestPermission()!=='granted')throw Error('Разрешите уведомления в настройках устройства');const status=await request('status',null,false,'GET');if(!status.push)throw Error('На сервере ещё не настроены ключи Web Push');const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(status.vapid)});await request('push',{subscription:sub.toJSON()},true);}
 async function pushDisable(){await request('push',{subscription:null},true);const reg=await navigator.serviceWorker.getRegistration();const sub=await reg?.pushManager.getSubscription();if(sub)await sub.unsubscribe();}
 async function signout(revoke,clear=true){document.body.classList.add('pwa-privacy');if(revoke&&device?.device)await revoke(device.device);if(clear&&device?.uid)try{await onClear(Number(device.uid),true)}catch{console.warn('Не удалось удалить локальную копию');}token=null;device=null;try{put(KEY,null);put(PENDING,null,sessionStorage)}catch{};try{const reg=await navigator.serviceWorker?.getRegistration();const sub=await reg?.pushManager.getSubscription();if(sub)await sub.unsubscribe();}catch{}location.reload();}
@@ -86,5 +98,5 @@ let installPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preve
 async function install(){if(installPrompt){const p=installPrompt;installPrompt=null;await p.prompt();return;}installHelp();}
 function start(ready,clear,tools){offlineTools=tools;if(started)return;started=true;onReady=ready;onClear=clear;if(!standalone()){ready();return;}if(token){showReady();return;}gateUI(device?.passkey?'Подтвердите личность, чтобы продолжить.':'Войдите, чтобы открыть ваши совместные планы.');const c=read(PENDING,sessionStorage);if(c&&Date.now()<c.deadline){busy=true;msg('Проверяем завершение входа…');void poll(c,++loginEpoch);}else if(device?.passkey){try{if(sessionStorage.getItem(KEY+'-manual-lock')){sessionStorage.removeItem(KEY+'-manual-lock');return}}catch{}if(document.hidden)document.addEventListener("visibilitychange",()=>{if(!document.hidden)void unlock()},{once:true});else void unlock()}else if(navigator.onLine===false)void offerOffline();}
 document.addEventListener('visibilitychange',()=>{if(!standalone()||!device?.passkey||(!token&&!offlineOpen))return;if(document.hidden){hiddenAt=Date.now();document.body.classList.add('pwa-privacy');}else if(hiddenAt&&Date.now()-hiddenAt>=60000){if(offlineOpen)location.reload();else void lock();}else{hiddenAt=0;document.body.classList.remove('pwa-privacy');}});
-window.PlannerStandalone={standalone,installed,hasSession,headers:h,desc,uid:()=>token?Number(device?.uid)||0:0,request,start,invalid,lock,registerPasskey,pushEnable,pushDisable,signout,install};
+window.PlannerStandalone={standalone,installed,hasSession,headers:h,desc,uid:()=>token?Number(device?.uid)||0:0,request,start,invalid,lock,registerPasskey,disablePasskey,pushEnable,pushDisable,signout,install};
 })();

@@ -248,12 +248,39 @@ function renderCalendar() {
 let statsPeriod='all';
 function statisticsRecords(){return [...state.items,...(state.archivedItems||[]).filter(r=>r.done)].filter(r=>!r.deleted_at)}
 function periodRows(){const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate());if(statsPeriod==='week')start.setDate(start.getDate()-6);else if(statsPeriod==='month')start.setDate(1);return statisticsRecords().filter(r=>statsPeriod==='all'||(r.done? r.completed_at&&new Date(r.completed_at)>=start&&new Date(r.completed_at)<=now : r.due&&new Date(r.due)>=start&&new Date(r.due)<=now))}
+function openCompletedHistory(){
+ const sheet=psDialog('Выполненные записи');
+ sheet.setAttribute('aria-label','Выполненные записи');
+ const list=node('div',undefined,'completed-history-list');
+ sheet.append(node('p',{week:'Неделя',month:'Месяц',all:'Всё время'}[statsPeriod],'meta'),list);
+ const completed=periodRows().filter(r=>r.done).sort((a,b)=>(b.completed_at||'').localeCompare(a.completed_at||''));
+ let shown=0;
+ const more=btn('Показать ещё',appendPage,'secondary wide');
+ function appendPage(){
+  for(const record of completed.slice(shown,shown+25)){
+   const row=node('div',undefined,'hf2-completed-row'),words=node('div');
+   words.append(node('strong',record.title),node('small',record.completed_at?local(record.completed_at):'Дата не записана'));
+   row.append(lineIcon('check'),words);
+   list.append(row);
+  }
+  shown=list.childElementCount;
+  more.hidden=shown>=completed.length;
+ }
+ sheet.append(more);
+ appendPage();
+ if(!completed.length)list.append(node('p','За этот период выполненных записей пока нет.','meta'));
+ sheet.showModal();
+}
 function renderStats(){
  const tabs=$('statsPeriod');tabs.replaceChildren(...[['week','Неделя'],['month','Месяц'],['all','Всё время']].map(([id,label])=>{const b=btn(label,()=>{statsPeriod=id;renderStats()},'period-tab');b.setAttribute('aria-pressed',String(statsPeriod===id));return b}));
  const rows=periodRows(),done=rows.filter(r=>r.done),active=rows.length-done.length,percent=rows.length?Math.round(done.length/rows.length*100):0;
  const hist=$('historyStats');hist.replaceChildren();const overview=node('article',undefined,'glass-group stats-overview'),info=node('div');info.append(node('small',statsPeriod==='all'?'Наш общий прогресс':'Дела за период'),node('strong',percent+'%','stats-number'),node('p',done.length+' выполнено'),node('p',active+(statsPeriod==='all'?' в планах':' со сроком в периоде'),'meta'));const ring=node('div',undefined,'stats-ring');ring.style.setProperty('--progress',percent+'%');const center=node('div');center.append(node('strong',String(done.length)),node('small','готово'));ring.append(center);overview.append(info,ring);hist.append(overview);
  const known=statisticsRecords().filter(r=>r.done&&r.completed_at&&Number.isFinite(Date.parse(r.completed_at))),now=new Date(),months=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({label:d.toLocaleDateString('ru-RU',{month:'short'}),n:known.filter(r=>{const x=new Date(r.completed_at);return x.getMonth()===d.getMonth()&&x.getFullYear()===d.getFullYear()}).length})}const chart=node('article',undefined,'glass-group activity-chart');chart.append(node('h3','Активность'),node('small','Последние 6 месяцев'));const bars=node('div',undefined,'activity-bars'),max=Math.max(1,...months.map(x=>x.n));for(const x of months){const col=node('div',undefined,'activity-col'),bar=node('i');bar.style.height=Math.max(3,x.n/max*65)+'px';col.append(node('span',String(x.n)),bar,node('small',x.label));bars.append(col)}chart.append(bars);hist.append(chart);
- const root=$('statistics');root.replaceChildren(node('h3','Выполненные записи'));const group=node('div',undefined,'glass-group hf2-completed');const completed=[...done].sort((a,b)=>(b.completed_at||'').localeCompare(a.completed_at||''));if(!completed.length){const blank=node('div',undefined,'empty-state');blank.append(lineIcon('check'),node('strong','Пока нет выполненных записей'),node('small','Здесь появятся ваши завершённые планы.'));group.append(blank)}else for(const r of completed){const line=node('div',undefined,'hf2-completed-row');const text=node('div');text.append(node('strong',r.title),node('small',r.completed_at?local(r.completed_at):'Дата не записана'));line.append(lineIcon('check'),text);group.append(line)}root.append(group);
+ const root=$('statistics');
+ const history=btn('',openCompletedHistory,'glass-group completed-history-link');
+ history.setAttribute('aria-haspopup','dialog');
+ history.append(lineIcon('check'),node('strong','Выполненные записи'),node('span',String(done.length)),node('span','›'));
+ root.replaceChildren(history);
  if(statsPeriod!=='all'&&statisticsRecords().some(r=>r.done&&!r.completed_at))root.append(node('p','Старые дела без даты выполнения доступны в разделе «Всё время».','meta'));
 }
 
@@ -469,7 +496,31 @@ function renderToday(){
 }
 function refreshPlansDay(){if(page!=='home'||document.hidden||document.querySelector('dialog[open]')||lastPlansDay===daykey(new Date()))return;renderExtrasHome();renderCoupleHome();}
 function renderCoupleHome(){renderToday();const order=(state.prefs?.home_widgets??widgetDefaults).filter(k=>Object.hasOwn(widgets,k));for(const k of [...order,...widgetDefaults.filter(x=>!order.includes(x))]){const el=$(widgets[k][0]);$('homeWidgets').append(el);if(!order.includes(k))el.hidden=true;if(!el.hidden)collapseWidget(k,el)}}
-function renderMore(){const e=$('moreContent');e.replaceChildren();const groups=[['',[['archive','Архив','Сохранённые записи',()=>openLibrary('archive')],['trash','Корзина','Удалённые записи',()=>openLibrary('trash')],...(editorDrafts.size?[['history','Черновики','Продолжить редактирование',openDraftManager]]:[]),['settings','Настройки','Профиль и оформление',openPrefs]]]];for(const [title,entries] of groups){if(title)e.append(node('h3',title,'more-label'));const grid=node('div',undefined,'more-grid');for(const [icon,title,desc,fn] of entries){const b=btn('',fn,'secondary more-tile');const badge=node('span',undefined,'more-symbol');badge.append(lineIcon(icon));b.append(badge,node('strong',title),node('small',desc));grid.append(b)}e.append(grid)}const mascots=node('div',undefined,'hf-mascots');mascots.innerHTML=mascotSvg;mascots.append(node('p','Маленькие планы, большие мечты.','meta'));e.append(mascots)}
+let heartInFlight=false;
+function installHeartGesture(container){
+ const art=container.querySelector('svg'),status=node('p','','heart-status');
+ art.setAttribute('role','button');
+ art.setAttribute('aria-label','Послать партнёру сердечко семью нажатиями');
+ art.setAttribute('tabindex','0');
+ status.setAttribute('role','status');
+ container.append(status);
+ let count=0,last=0;
+ async function tap(){
+  if(heartInFlight)return;
+  const now=performance.now();
+  count=now-last>1800?1:count+1;
+  last=now;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)art.animate([{transform:'scale(1)'},{transform:'scale(1.035)'},{transform:'scale(1)'}],200);
+  if(count!==7)return;
+  count=0;heartInFlight=true;status.textContent='Отправляем…';
+  try{await api('heart','POST',{request_id:crypto.randomUUID()});status.textContent='💜 Сердечко отправлено'}
+  catch(e){status.textContent=e.message}
+  finally{heartInFlight=false}
+ }
+ art.onclick=tap;
+ art.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)void tap()}};
+}
+function renderMore(){const e=$('moreContent');e.replaceChildren();const groups=[['',[['archive','Архив','Сохранённые записи',()=>openLibrary('archive')],['trash','Корзина','Удалённые записи',()=>openLibrary('trash')],...(editorDrafts.size?[['history','Черновики','Продолжить редактирование',openDraftManager]]:[]),['settings','Настройки','Профиль и оформление',openPrefs]]]];for(const [title,entries] of groups){if(title)e.append(node('h3',title,'more-label'));const grid=node('div',undefined,'more-grid');for(const [icon,title,desc,fn] of entries){const b=btn('',fn,'secondary more-tile');const badge=node('span',undefined,'more-symbol');badge.append(lineIcon(icon));b.append(badge,node('strong',title),node('small',desc));grid.append(b)}e.append(grid)}const mascots=node('div',undefined,'hf-mascots');mascots.innerHTML=mascotSvg;installHeartGesture(mascots);mascots.append(node('p','Маленькие планы, большие мечты.','meta'));e.append(mascots)}
 
 let widgetEdit=[];function drawWidgetOrder(){const e=$('widgetOrder');e.replaceChildren();for(let i=0;i<widgetEdit.length;i++){const w=widgetEdit[i],row=node('div',undefined,'widget-setting'),label=node('label',undefined,'check'),input=node('input');input.type='checkbox';input.checked=w.enabled;input.onchange=()=>w.enabled=input.checked;label.append(input,node('span',widgets[w.key][1]));row.append(label,btn('↑',()=>{if(i){[widgetEdit[i-1],widgetEdit[i]]=[widgetEdit[i],widgetEdit[i-1]];drawWidgetOrder()}}),btn('↓',()=>{if(i<widgetEdit.length-1){[widgetEdit[i+1],widgetEdit[i]]=[widgetEdit[i],widgetEdit[i+1]];drawWidgetOrder()}}));e.append(row)}}
 function toTime(n){return n==null?'':String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}function fromTime(s){return s?Number(s.slice(0,2))*60+Number(s.slice(3)):null}
@@ -695,7 +746,7 @@ let inboxSeq=0;async function updateUnread(){const seq=++inboxSeq;try{const d=aw
 function renderHomeSearch(){const q=$('homeSearch').value.trim(),root=$('homeSearchResults');$('homeNormal').hidden=!!q;root.hidden=!q;$('clearHomeSearch').hidden=!q;if(!q){root.replaceChildren();return}const rows=[...state.items,...(state.archivedItems||[])].filter(r=>matchText(r,q));root.replaceChildren(node('p','Найдено: '+rows.length,'meta'),...rows.map(r=>r.archived_at?archiveCard(r,'archive'):entry(r)));if(!rows.length)root.append(node('p','Ничего не найдено','meta'))}
 const collapsedMemory=new Map();function collapseWidget(k,el){const key='cats-collapse-'+state.uid+'-'+k;let closed=collapsedMemory.get(key)||false;try{closed=localStorage.getItem(key)==='1'||(localStorage.getItem(key)===null&&closed)}catch{}const details=node('details',undefined,'clean-widget');details.open=!closed;const summary=node('summary',widgets[k][1]);if(k==='today'){const heading=el.querySelector('h3');if(heading){const label=node('span',undefined,'hf5-plan-heading');label.append(lineIcon(heading.dataset.icon||'calendar'),node('span',heading.textContent));summary.replaceChildren(label);}}details.append(summary);const content=node('div',undefined,'widget-body');for(const child of [...el.childNodes])content.append(child);const heading=content.querySelector(k==='today'?'h3':k==='pinned'?'h2':'none');if(heading)heading.remove();details.append(content);details.ontoggle=()=>{collapsedMemory.set(key,!details.open);try{localStorage.setItem(key,details.open?'0':'1')}catch{}};el.replaceChildren(details)}
 function renderHiddenNavLinks(){const root=$('hiddenNavLinks');root.replaceChildren();const active=state.prefs?.nav_pages||['home','calendar','stats','more'];for(const [k,label] of [['calendar','Календарь'],['stats','Статистика']])if(!active.includes(k))root.append(btn('Открыть: '+label,async()=>{await closeSettings();if(!$('prefs').open)go(k)},'secondary wide'))}
-const releases=[['1.2.1','Лента уведомлений по времени, действия свайпом и отмена удаления.'],['1.2.0','Вход ключом при открытии, офлайн-копия, сравнение правок и переход к плану из уведомлений.'],['1.1.3-rc.4','Нижняя панель установленной iPhone PWA ближе к краю экрана.'],['1.1.3-rc.3','Локальные цветные ссылки, без запросов к магазинам. Уточнение полноэкранной прокрутки iPhone.'],['1.1.3-rc.2','Smart Links: предпросмотр шести сервисов, единые круглые кнопки.'],['1.1.3-rc.1','Личные профили, быстрые покупки, календарь и планирование (кандидат).'],['1.1.2','Фон на всю высоту iPhone, включая короткие страницы PWA.'],['1.1.1','Исправление высоты экрана iPhone, нижней панели и прокрутки всплывающих окон.'],['1.1.0','Самостоятельная PWA: вход через Telegram, устройства, ключи доступа и Web Push.'],['1.0.0-rc.4-hotfix.9','Удаление пользовательских категорий: выбор между окончательным удалением содержимого и переносом.'],['1.0.0-rc.4-hotfix.8','Круглые аватары без выхода за границы карточек профиля.'],['1.0.0-rc.4-hotfix.7','Единые стеклянные подтверждения, безопасный перенос категорий и защита черновиков.'],['1.0.0-rc.4-hotfix.6','Окончательное удаление записей из корзины с подтверждением.'],['1.0.0-rc.4-hotfix.5','Динамический виджет ближайших планов: сегодня, завтра или следующая дата без пустых счётчиков.'],['1.0.0-rc.4-hotfix.4','Единые стеклянные записи и проверка изменений каждые 5 секунд.'],['1.0.0-rc.4-hotfix.3','Все выпадающие списки в едином стиле Liquid Glass.'],['1.0.0-rc.4-hotfix.2','Единые шапки окон, новая форма категорий, читаемые подсказки, компактные вишлисты и статистика.'],['1.0.0-rc.4-hotfix.1','Без игровой механики: компактная главная, уведомления, навигация, персональный порядок категорий.'],['1.0.0-rc.4','Чистка купонов, черновики и статистика архива.'],['1.0.0-rc.3','Стеклянный редактор, фильтры, просмотр фото и запуск бота.'],['1.0.0-rc.2','Массовые действия, интерактивные напоминания, недельная сводка и уточнение интерфейса.'],['1.0.0-rc.1','Единый стиль окон, адаптивный редактор, улучшения надёжности и синхронизации.'],['0.7.7','Настройки доведены до iPhone-стиля: новый список разделов, аккуратные строки, аватар, правильная навигация и единый Liquid Glass.'],['0.7.6','Настройки в стиле iOS: подразделы, автосохранение, предпросмотр и перетаскивание.'],['0.7.5','Информативные уведомления, новый значок, очистка прочитанных сообщений.'],['0.7.4','Приглушённая статистика, единый стеклянный календарь без фонов под обычными датами, общий прогресс без сравнения партнёров.'],['0.7.3','Единый стеклянный стиль: календарь, статистика, записи, меню и центрирование иконок.'],['0.7.2','Liquid Glass, сгруппированные списки, плавающая панель, жесты и адаптация под iPhone.'],['0.7.1','Компактная главная, поиск, колокольчик, плитки меню, новая навигация и единые настройки.'],['0.7.0','Анимация питомца, чек-листы, теги, архив, корзина, история действий и оформление.'],['0.6.2','Настройки перенесены в «Ещё», крестики в окнах.'],['0.6.1','Компактная главная, переключатель вида, крестик редактора.'],['0.6.0','Питомец, магазин, достижения, купоны, Inline, виджет «Сегодня».'],['0.5.0','Профили, фото, бюджет, комментарии, повторы, важные даты, резервные копии.'],['0.4.2','Список и плитки, исправление поиска и нажатий.'],['0.4.1','Раскрываемые списки выполненных дел.'],['0.4.0','Два вишлиста и расширение статистики.'],['0.3.0','Сказочный фон и управление категориями.'],['0.2.0','GitHub Pages и Supabase.'],['0.1.0','Первая версия планировщика.']];
+const releases=[['1.2.4','Быстрые личные заметки, создание с главной и сердечко партнёру.'],['1.2.3','Быстрое создание записей и отдельная история выполненных планов.'],['1.2.2','Ключ доступа можно отключить в настройках устройства.'],['1.2.1','Лента уведомлений по времени, действия свайпом и отмена удаления.'],['1.2.0','Вход ключом при открытии, офлайн-копия, сравнение правок и переход к плану из уведомлений.'],['1.1.3-rc.4','Нижняя панель установленной iPhone PWA ближе к краю экрана.'],['1.1.3-rc.3','Локальные цветные ссылки, без запросов к магазинам. Уточнение полноэкранной прокрутки iPhone.'],['1.1.3-rc.2','Smart Links: предпросмотр шести сервисов, единые круглые кнопки.'],['1.1.3-rc.1','Личные профили, быстрые покупки, календарь и планирование (кандидат).'],['1.1.2','Фон на всю высоту iPhone, включая короткие страницы PWA.'],['1.1.1','Исправление высоты экрана iPhone, нижней панели и прокрутки всплывающих окон.'],['1.1.0','Самостоятельная PWA: вход через Telegram, устройства, ключи доступа и Web Push.'],['1.0.0-rc.4-hotfix.9','Удаление пользовательских категорий: выбор между окончательным удалением содержимого и переносом.'],['1.0.0-rc.4-hotfix.8','Круглые аватары без выхода за границы карточек профиля.'],['1.0.0-rc.4-hotfix.7','Единые стеклянные подтверждения, безопасный перенос категорий и защита черновиков.'],['1.0.0-rc.4-hotfix.6','Окончательное удаление записей из корзины с подтверждением.'],['1.0.0-rc.4-hotfix.5','Динамический виджет ближайших планов: сегодня, завтра или следующая дата без пустых счётчиков.'],['1.0.0-rc.4-hotfix.4','Единые стеклянные записи и проверка изменений каждые 5 секунд.'],['1.0.0-rc.4-hotfix.3','Все выпадающие списки в едином стиле Liquid Glass.'],['1.0.0-rc.4-hotfix.2','Единые шапки окон, новая форма категорий, читаемые подсказки, компактные вишлисты и статистика.'],['1.0.0-rc.4-hotfix.1','Без игровой механики: компактная главная, уведомления, навигация, персональный порядок категорий.'],['1.0.0-rc.4','Чистка купонов, черновики и статистика архива.'],['1.0.0-rc.3','Стеклянный редактор, фильтры, просмотр фото и запуск бота.'],['1.0.0-rc.2','Массовые действия, интерактивные напоминания, недельная сводка и уточнение интерфейса.'],['1.0.0-rc.1','Единый стиль окон, адаптивный редактор, улучшения надёжности и синхронизации.'],['0.7.7','Настройки доведены до iPhone-стиля: новый список разделов, аккуратные строки, аватар, правильная навигация и единый Liquid Glass.'],['0.7.6','Настройки в стиле iOS: подразделы, автосохранение, предпросмотр и перетаскивание.'],['0.7.5','Информативные уведомления, новый значок, очистка прочитанных сообщений.'],['0.7.4','Приглушённая статистика, единый стеклянный календарь без фонов под обычными датами, общий прогресс без сравнения партнёров.'],['0.7.3','Единый стеклянный стиль: календарь, статистика, записи, меню и центрирование иконок.'],['0.7.2','Liquid Glass, сгруппированные списки, плавающая панель, жесты и адаптация под iPhone.'],['0.7.1','Компактная главная, поиск, колокольчик, плитки меню, новая навигация и единые настройки.'],['0.7.0','Анимация питомца, чек-листы, теги, архив, корзина, история действий и оформление.'],['0.6.2','Настройки перенесены в «Ещё», крестики в окнах.'],['0.6.1','Компактная главная, переключатель вида, крестик редактора.'],['0.6.0','Питомец, магазин, достижения, купоны, Inline, виджет «Сегодня».'],['0.5.0','Профили, фото, бюджет, комментарии, повторы, важные даты, резервные копии.'],['0.4.2','Список и плитки, исправление поиска и нажатий.'],['0.4.1','Раскрываемые списки выполненных дел.'],['0.4.0','Два вишлиста и расширение статистики.'],['0.3.0','Сказочный фон и управление категориями.'],['0.2.0','GitHub Pages и Supabase.'],['0.1.0','Первая версия планировщика.']];
 function openUpdates(){const root=$('updateRows');root.replaceChildren();for(const [v,d] of releases){const el=node('article',undefined,'release');el.append(node('strong','v'+v),node('p',d));root.append(el)}$('updatesDialog').showModal()}
 $('closeUpdates').onclick=()=>$('updatesDialog').close();$('bellIcon').append(lineIcon('bell'));$('homeSearchIcon').append(lineIcon('search'));$('inboxBell').onclick=()=>openLibrary('inbox');$('homeSearch').oninput=renderHomeSearch;$('clearHomeSearch').onclick=()=>{$('homeSearch').value='';renderHomeSearch()};$('actionHistory').onclick=()=>openLibrary('history');
 
@@ -777,7 +828,7 @@ settingsPanels.notifications.append(node('p','Тихие часы отклады
 const botGroup=settingsGroup(settingsPanels.bot,'Стиль общения');moveField('tone',botGroup,'Характер бота');const botExample=node('p',undefined,'settings-example');settingsGroup(settingsPanels.bot,'Пример сообщения').append(botExample);
 const generalGroup=settingsGroup(settingsPanels.general,'Поведение');const hapticToggle=node('input');hapticToggle.type='checkbox';const hapticRow=node('label',undefined,'setting-field setting-switch-row');hapticRow.append(node('span','Тактильный отклик','setting-title'),hapticToggle);generalGroup.append(hapticRow,node('p','Часовой пояс определяется автоматически по устройству.','settings-note'));
 const dataGroup=settingsGroup(settingsPanels.data,'Резервное копирование');dataGroup.append(settingLink('Экспорт данных','Резервная копия JSON','archive',()=>$('backup').click()),settingLink('История действий','Изменения записей','history',()=>openLibrary('history')));settingsPanels.data.append(node('p','Личные записи партнёра не включаются в экспорт. Храните копию в безопасном месте.','settings-note'));
-const aboutGroup=settingsGroup(settingsPanels.about,'О приложении');const logo=node('img',undefined,'settings-logo');logo.src=inboxLogo;logo.alt='Cat’s Planner';aboutGroup.append(logo,node('h3',"Cat's Planner · v1.2.1",'settings-about-title'),settingLink('История обновлений','Что нового','history',openUpdates));settingsPanels.about.append(node('p','Настройки выполнены в стиле iPhone и адаптированы под ваш Liquid Glass дизайн.','settings-note'));
+const aboutGroup=settingsGroup(settingsPanels.about,'О приложении');const logo=node('img',undefined,'settings-logo');logo.src=inboxLogo;logo.alt='Cat’s Planner';aboutGroup.append(logo,node('h3',"Cat's Planner · v1.2.4",'settings-about-title'),settingLink('История обновлений','Что нового','history',openUpdates));settingsPanels.about.append(node('p','Настройки выполнены в стиле iPhone и адаптированы под ваш Liquid Glass дизайн.','settings-note'));
 const legacy=node('div');legacy.hidden=true;for(const el of [$('backup'),$('actionHistory'),$('coupleSettings'),$('closeprefs'),profileForm])legacy.append(el);settingsRoot.replaceChildren(settingsHead,settingsBody,legacy);
 function updateProfileLink(){const p=state.prefs||{};profileLink.querySelector('strong').textContent=p.name||'Мой профиль';const icon=profileLink.querySelector('.settings-symbol');icon.replaceChildren();if(p.avatar){const im=node('img');im.src=p.avatar;im.alt='';icon.append(im)}else icon.append(lineIcon('person'))}
 function showSettingsPage(k){if(settingsPage==='main'&&k!=='main')settingsMainScroll=settingsBody.scrollTop;settingsPage=k;for(const [id,p] of Object.entries(settingsPanels))p.hidden=id!==k;settingsBack.hidden=k==='main';settingsTitle.textContent=k==='main'?'Настройки':settingsSections.find(s=>s[0]===k)[1];settingsBody.scrollTop=k==='main'?settingsMainScroll:0;if(k==='home')drawCategoryOrder();settingsPanels[k].classList.remove('settings-enter');void settingsPanels[k].offsetWidth;settingsPanels[k].classList.add('settings-enter');refreshSettingsPreview()}
@@ -924,7 +975,7 @@ const viewer=node('dialog',undefined,'rc3-photo-viewer');const viewImage=node('i
 // Preserve drafts in the current authenticated session; avoid unencrypted persistent private data.
 const prevCapture=captureDraft;let draftVaultTimer;captureDraft=function(){prevCapture();clearTimeout(draftVaultTimer);draftVaultTimer=setTimeout(()=>void persistVault(),600)};ef.removeEventListener('input',prevCapture);ef.addEventListener('input',captureDraft);$('checkEditor').addEventListener('click',()=>queueMicrotask(captureDraft));ef.addEventListener('change',captureDraft);const photoChange=picker.onchange;picker.onchange=async e=>{await photoChange(e);captureDraft()};const removePhotoRC2=$('removePhoto').onclick;$('removePhoto').onclick=async()=>{if(!await confirmSheet({title:'Удалить фотографию?',detail:'Фото будет убрано из записи после сохранения.',accept:'Удалить',danger:true,icon:'picture'}))return;removePhotoRC2();captureDraft()};$('editor').addEventListener('close',()=>{editScroll.scrollTop=0;clearTimeout(draftVaultTimer);void persistVault();if(page==='more')renderMore()});
 // Use visualViewport only for the editor so keyboard resizing never changes the approved main screens.
-function editorViewport(){const v=window.visualViewport;if(v){$('editor').style.setProperty('--editor-height',Math.max(200,v.height-12)+'px');const focused=document.activeElement;if($('editor').open&&focused&&editScroll.contains(focused)&&focused.matches('input,textarea,select')){const a=focused.getBoundingClientRect(),r=editScroll.getBoundingClientRect();if(a.bottom>r.bottom-12||a.top<r.top+8)focused.scrollIntoView({block:'nearest',behavior:'instant'})}}}window.visualViewport?.addEventListener('resize',editorViewport);editorViewport();
+function editorViewport(){const v=window.visualViewport;if(v){$('editor').style.setProperty('--compose-bottom',(v.offsetTop+v.height)+'px');$('editor').style.setProperty('--editor-height',Math.max(200,v.height-12)+'px');const focused=document.activeElement;if($('editor').open&&focused&&editScroll.contains(focused)&&focused.matches('input,textarea,select')){const a=focused.getBoundingClientRect(),r=editScroll.getBoundingClientRect();if(a.bottom>r.bottom-12||a.top<r.top+8)focused.scrollIntoView({block:'nearest',behavior:'instant'})}}}window.visualViewport?.addEventListener('resize',editorViewport);editorViewport();
 
 
 // RC3 optional encrypted local vault. Never store Telegram initData or API secrets.
@@ -1083,7 +1134,7 @@ if(standalone){
  pwaSettings.append(settingLink('Подключённые устройства','Управление отдельными приложениями','person',openPwaDevices));
  pwaSettings.append(settingLink('Установить приложение','iPhone, Android и компьютер','picture',()=>standalone.install()));
  if(standalone.standalone()){
-  pwaSettings.append(settingLink('Ключ доступа','Face ID / Touch ID / код устройства','person',async()=>{try{if(standalone.desc()?.passkey){await glassNotice('Ключ уже включён. При следующем запуске потребуется подтверждение.');return;}if(!await glassConfirm('Включить ключ доступа? После перезапуска и длительного сворачивания потребуется системная проверка пользователя. Для разблокировки нужен интернет.','Включить'))return;await standalone.registerPasskey();await glassNotice('Ключ доступа включён.')}catch(e){await glassNotice(e.message)}}));
+  pwaSettings.append(settingLink('Ключ доступа','Включить или отключить на этом устройстве','person',async()=>{try{if(standalone.desc()?.passkey){if(await glassConfirm('Отключить вход по ключу на этом устройстве? Пока действует сессия, приложение будет открываться без Face ID.','Отключить')){await standalone.disablePasskey();await glassNotice('Вход по ключу отключён на этом устройстве.')}return;}if(!await glassConfirm('Включить ключ доступа? После перезапуска и длительного сворачивания потребуется системная проверка пользователя. Для разблокировки нужен интернет.','Включить'))return;await standalone.registerPasskey();await glassNotice('Ключ доступа включён.')}catch(e){await glassNotice(e.message)}}));
   pwaSettings.append(settingLink('Заблокировать приложение','При включённом ключе доступа','person',async()=>{if(!standalone.desc()?.passkey){await glassNotice('Сначала включите ключ доступа.');return;}if(await glassConfirm('Заблокировать приложение? Незавершённые записи должны быть сохранены в черновиках.','Заблокировать')){await persistVault();await standalone.lock(true)}}));
   pwaSettings.append(settingLink('Web Push','Уведомления непосредственно на устройстве','bell',openPwaPush));
   pwaSettings.append(settingLink('Выйти из аккаунта','Отозвать это устройство и очистить локальную копию','history',async()=>{if(!await glassConfirm('Выйти? Локальные несинхронизированные изменения и черновики на этом устройстве будут удалены. Серверные записи останутся.','Выйти',true))return;try{await standalone.signout(id=>api('pwa/revoke','POST',{device:id}))}catch(e){document.body.classList.remove('pwa-privacy');await glassNotice('Выход не завершён: '+e.message)}}));
@@ -1102,7 +1153,14 @@ function psDialog(title){const d=node('dialog',undefined,'ps-sheet glass-confirm
 function psOpenProfiles(){const d=psDialog('Наши профили'),pair=node('div',undefined,'ps-pair');for(const p of [...state.profiles].sort((a,b)=>Number(b.id===state.uid)-Number(a.id===state.uid))){const own=Number(p.id)===Number(state.uid),el=node('div',undefined,'ps-profile');el.append(psAvatar(p.id,'ps-avatar-large'),node('strong',p.name||person(p.id)),node('small',own?'Вы':'Партнёр','meta'));pair.append(el)}d.append(pair,node('p','Два человека. Одно пространство.','ps-caption'),btn('Редактировать мой профиль',()=>{d.close();openPrefs();showSettingsPage('profile')},'secondary wide'));const wish=state.categories.find(c=>c.wishlist_owner&&Number(c.wishlist_owner)!==Number(state.uid)&&!c.archived);if(wish)d.append(btn(categoryName(wish),()=>{d.close();openList(wish.id)},'secondary wide'));d.showModal()}
 const psProfilesButton=btn('',psOpenProfiles,'icon-btn ps-profiles');psProfilesButton.setAttribute('aria-label','Наши профили');psProfilesButton.hidden=true;$('inboxBell').before(psProfilesButton);
 function psRenderProfiles(){psProfilesButton.replaceChildren(...[...state.profiles].sort((a,b)=>Number(b.id===state.uid)-Number(a.id===state.uid)).map(p=>psAvatar(p.id)));if(!psProfilesButton.children.length)psProfilesButton.append(lineIcon('person'));}
-function psQuickAdd(){const d=psDialog('Быстро добавить'),grid=node('div',undefined,'ps-quick-grid');for(const c of sortedCategories().filter(c=>!c.archived&&(!c.wishlist_owner||Number(c.wishlist_owner)===Number(state.uid)))){const b=btn('',()=>{d.close();cat=c.id;edit(null)},'secondary');b.append(node('span',c.icon||'📁'),node('span',categoryName(c)));grid.append(b)}d.append(grid);d.showModal()}
+function psQuickAdd(){
+ const categories=sortedCategories().filter(c=>!c.archived&&(!c.wishlist_owner||Number(c.wishlist_owner)===Number(state.uid)));
+ const first=categories.find(c=>categoryType(c)==='task')||categories[0];
+ if(!first){void glassNotice('Сначала добавьте категорию.');return false}
+ cat=first.id;
+ edit(null);
+ return true;
+}
 glyphs.psPlus='<path d="M12 5v14M5 12h14"/>';const psQuickButton=btn('',psQuickAdd,'icon-btn clean-icon ps-quick');psQuickButton.append(lineIcon('psPlus'));psQuickButton.setAttribute('aria-label','Быстро добавить запись');psQuickButton.hidden=true;$('layoutToggle').after(psQuickButton);
 const psFields={};
 function psField(key,label,type,where,opts={}){const l=node('label',undefined,'ps-field'),v=node(type==='select'?'select':'input');v.name=key;if(type==='select'){for(const [a,b] of opts.options||[]){const o=node('option',b);o.value=a;v.append(o)}}else{v.type=type;for(const [k,x] of Object.entries(opts))v[k]=x}l.append(node('span',label),v);where.append(l);psFields[key]={row:l,v};return v;}
@@ -1214,12 +1272,135 @@ function slDetails(r,details){const card=slCard(r.link);if(!card)return false;de
 const slEditorCard=node('div',undefined,'sl-editor-card');slEditorCard.hidden=true;
 function slRenderEditor(){const label=ev.link.closest('label');label.after(slEditorCard);const card=slCard(ev.link.value);slEditorCard.hidden=!card;slEditorCard.replaceChildren(...(card?[card]:[]))}
 ev.link.addEventListener('input',slRenderEditor);ev.link.addEventListener('change',slRenderEditor);
-async function psDiagnostics(){const d=psDialog('Диагностика'),rows=node('div',undefined,'ps-diagnostic'),check=btn('Проверить',async()=>{check.disabled=true;rows.replaceChildren(node('p','Проверка…','meta'));const data=[];data.push(['Интерфейс','1.2.1']);try{const j=await api('diagnostics');data.push(['Авторизация и сервер','Ответ получен'],['Версия сервера',j.version||'Неизвестно'],['Схема',j.schema?.version||'Не подтверждена'],['Storage',j.storage==='configured'?'Настроено; чтение не проверено':'Не подтверждено'])}catch{data.push(['Сервер','Нет ответа'])}try{const j=await api('sync');data.push(['Синхронизация',j.revision!=null?'Ответ получен':'Нет ревизии'])}catch{data.push(['Синхронизация','Ошибка запроса'])}data.push(['Локальная офлайн-копия',vaultKey?'Разблокирована':'Не разблокирована'],['Ожидают отправки',String(pendingWrites.size)],['Ключ доступа',tg?.initData?'Режим Telegram':standalone?.desc()?.passkey?'Зарегистрирован; вход не проверен':'Не зарегистрирован'],['Push',typeof Notification==='undefined'?'Не поддерживается':'Разрешение: '+Notification.permission],['Резервное копирование','Проверить вручную'],['Доставка напоминаний','Проверить вручную']);rows.replaceChildren(...data.map(([k,v])=>{const r=node('div',undefined,'ps-diag-row');r.append(node('strong',k),node('small',v,'meta'));return r}));check.disabled=false},'wide');d.append(rows,check,node('p','Проверки только читают состояние; не выполняют отправку, восстановление или удаление данных.','meta'));d.showModal();await check.onclick()}
+async function psDiagnostics(){const d=psDialog('Диагностика'),rows=node('div',undefined,'ps-diagnostic'),check=btn('Проверить',async()=>{check.disabled=true;rows.replaceChildren(node('p','Проверка…','meta'));const data=[];data.push(['Интерфейс','1.2.4']);try{const j=await api('diagnostics');data.push(['Авторизация и сервер','Ответ получен'],['Версия сервера',j.version||'Неизвестно'],['Схема',j.schema?.version||'Не подтверждена'],['Storage',j.storage==='configured'?'Настроено; чтение не проверено':'Не подтверждено'])}catch{data.push(['Сервер','Нет ответа'])}try{const j=await api('sync');data.push(['Синхронизация',j.revision!=null?'Ответ получен':'Нет ревизии'])}catch{data.push(['Синхронизация','Ошибка запроса'])}data.push(['Локальная офлайн-копия',vaultKey?'Разблокирована':'Не разблокирована'],['Ожидают отправки',String(pendingWrites.size)],['Ключ доступа',tg?.initData?'Режим Telegram':standalone?.desc()?.passkey?'Зарегистрирован; вход не проверен':'Не зарегистрирован'],['Push',typeof Notification==='undefined'?'Не поддерживается':'Разрешение: '+Notification.permission],['Резервное копирование','Проверить вручную'],['Доставка напоминаний','Проверить вручную']);rows.replaceChildren(...data.map(([k,v])=>{const r=node('div',undefined,'ps-diag-row');r.append(node('strong',k),node('small',v,'meta'));return r}));check.disabled=false},'wide');d.append(rows,check,node('p','Проверки только читают состояние; не выполняют отправку, восстановление или удаление данных.','meta'));d.showModal();await check.onclick()}
 function psClearTransient(){clearTimeout(inboxUndoTimer);stagedInbox.clear();inboxRows=[];inboxUndoBar.hidden=true;libraryRequest++;psShoppingDraft={cat:null,title:'',qty:''};psExtraPhotoData=[];psPhotoSeq++;psPhotoCache.clear();psUpdateNotice?.remove();psUpdateNotice=null;psUpdateChecked=0;}
 
 let psUpdateChecked=0,psUpdateNotice=null;async function psCheckUpdate(){if(Date.now()-psUpdateChecked<300000||!state.uid||!/^https?:$/.test(location.protocol))return;psUpdateChecked=Date.now();try{const res=await fetch(new URL('./index.html',location.href),{cache:'no-store'});if(!res.ok)return;const doc=new DOMParser().parseFromString(await res.text(),'text/html'),v=doc.querySelector('meta[name="planner-version"]')?.content;if(!v||v==='1.2.1'||!/^\d+\.\d+\.\d+(?:-rc\.\d+)?$/.test(v)||!psNewer(v,'1.2.1')||psUpdateNotice)return;const box=node('div',undefined,'entry ps-update');box.append(node('strong','Доступно обновление · '+v),btn('Обновить',async()=>{if(document.querySelector('dialog[open]')||pendingWrites.size||editorDrafts.size||settingsPending||settingsTimers.size||psShoppingDraft.title){await glassNotice('Сначала завершите редактирование и отправьте ожидающие изменения.');return}try{await (await navigator.serviceWorker?.getRegistration())?.update()}catch{}location.reload()},'secondary'),btn('Позже',()=>{box.remove()},'secondary'));$('error').after(box);psUpdateNotice=box}catch{}}
 function psNewer(a,b){const split=v=>{const [core,rc]=v.split('-rc.');return [...core.split('.').map(Number),rc?Number(rc):Infinity]};const x=split(a),y=split(b);for(let i=0;i<x.length;i++){if(x[i]!==y[i])return x[i]>y[i]}return false}
 
+// Keep the existing form controls so drafts and queued writes use the same fields.
+const composeDetails=node('div',undefined,'compose-details');
+composeDetails.id='composeDetails';
+const mediaStrip=node('div',undefined,'compose-media');
+writingGroup.after(mediaStrip,composeDetails);
+for(const child of [...editScroll.children]){
+ if(child!==writingGroup&&child!==mediaStrip&&child!==composeDetails)composeDetails.append(child);
+}
+const categoryRow=ev.category.closest('label');
+oldHeading.insertBefore(categoryRow,$('closeEditor'));
+const photoAction=btn('Фото',chooseComposePhoto);
+photoAction.prepend(lineIcon('picture'));
+function chooseComposePhoto(){
+ if(submitEditor.disabled)return;
+ if(itemPhotoData&&state.personal_space){
+  if(psExtraPhotoData.length>=4){void glassNotice('Можно добавить одну обложку и четыре дополнительных фото.');return}
+  psPhotoInput.click();
+ }else picker.click();
+}
+const addPhotoTile=btn('＋',chooseComposePhoto,'secondary compose-add-photo');
+addPhotoTile.setAttribute('aria-label','Добавить фото');
+mediaStrip.append($('itemPreview'),$('removePhoto'),psExtraRows,addPhotoTile);
+const shortcut=btn('',()=>{
+ const field=composeField()[1];
+ showComposeDetails(true);
+ if(additional.contains(field))additional.open=true;
+ field.scrollIntoView({block:'center'});
+ field.focus();
+});
+function composeField(){
+ const type=categoryType(catById(Number(ev.category.value)));
+ if(type==='shopping'&&state.personal_space)return ['Количество',psFields.ps_qty.v];
+ if(['wish','movie','idea','place','travel'].includes(type))return ['Ссылка',ev.link];
+ return ['Срок',ev.due.closest('label').hidden?psFields.ps_start_day.v:ev.due];
+}
+const moreFields=btn('···',()=>showComposeDetails(composeDetails.hidden));
+moreFields.setAttribute('aria-label','Все параметры записи');
+moreFields.setAttribute('aria-controls',composeDetails.id);
+function showComposeDetails(open){
+ composeDetails.hidden=!open;
+ moreFields.setAttribute('aria-expanded',String(open));
+}
+footer.prepend(photoAction,shortcut,moreFields);
+submitEditor.setAttribute('aria-label','Сохранить запись');
+ef.classList.add('compose-form');
+pickerLabel.hidden=true;
+psExtraGroup.classList.add('compose-old-gallery');
+function refreshComposeAction(){
+ const [title]=composeField();
+ shortcut.replaceChildren(lineIcon(title==='Срок'?'calendar':title==='Ссылка'?'link':'plus'),node('span',title));
+}
+ev.category.addEventListener('change',refreshComposeAction);
+ef.addEventListener('invalid',event=>{
+ if(composeDetails.contains(event.target)){
+  showComposeDetails(true);
+  if(additional.contains(event.target))additional.open=true;
+ }
+},true);
+const openExistingEditor=edit;
+edit=function(record){
+ showComposeDetails(false);
+ openExistingEditor(record);
+ refreshComposeAction();
+ if(!record)ev.title.focus({preventScroll:true});
+};
+glyphs.notebook='<path d="M5 3.5h11a2 2 0 0 1 2 2v2M18 16v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2ZM7 4v16M12 13.5l6.8-6.8 2.1 2.1-6.8 6.8-3.1 1Z"/>';
+const noteFab=btn('',openQuickNote,'icon-btn clean-icon quick-note-fab');
+noteFab.append(lineIcon('notebook'));
+noteFab.setAttribute('aria-label','Быстрая заметка');
+$('home').append(noteFab);
+function openQuickNote(){
+ const d=psDialog('Быстрая заметка'),head=d.querySelector('.editor-heading');
+ d.classList.add('quick-note-sheet');
+ d.setAttribute('aria-label','Быстрая заметка');
+ head.querySelector('button').replaceChildren(lineIcon('close'));
+ const name=head.querySelector('h2'),area=node('textarea'),compose=node('div'),list=node('div'),status=node('p','','meta');
+ status.setAttribute('role','status');
+ area.placeholder='Что запомнить?';area.setAttribute('aria-label','Текст заметки');area.maxLength=4000;
+ let history=false,cursor=null,revision=0,requestId=crypto.randomUUID(),saving=false;
+ const toggle=btn('Мои заметки',()=>switchView(!history),'quick-note-switch');
+ head.insertBefore(toggle,head.querySelector('button'));
+ const save=btn('Сохранить',async()=>{
+  if(saving||!area.value.trim())return;
+  saving=true;save.disabled=true;area.readOnly=true;toggle.disabled=true;status.textContent='Сохраняем…';
+  try{await api('quick-notes','POST',{request_id:requestId,body:area.value.trim()});d.close()}
+  catch(e){status.textContent=e.message}
+  finally{saving=false;area.readOnly=false;save.disabled=!area.value.trim();toggle.disabled=false}
+ },'wide');
+ save.disabled=true;
+ area.oninput=()=>{requestId=crypto.randomUUID();save.disabled=!area.value.trim()};
+ const more=btn('Показать ещё',loadPage,'secondary wide');
+ async function loadPage(){
+  const version=revision;more.disabled=true;status.textContent='Загрузка…';
+  try{
+   const data=await api('quick-notes'+(cursor?'?before='+encodeURIComponent(cursor):''));
+   if(!d.open||version!==revision)return;
+   for(const n of data.rows){
+    const row=node('article',undefined,'quick-note-row'),convert=btn('Создать запись',()=>{
+     nextDraftId='note:'+n.id;
+     if(!psQuickAdd()){nextDraftId=null;return}
+     d.close();
+     if(!editorDrafts.has(draftKey())){
+      ev.title.value=n.body.split(/\r?\n/)[0].slice(0,200);
+      ev.notes.value=n.body===ev.title.value?'':n.body;
+      ev.private.checked=true;
+      captureDraft();
+     }
+    });
+    row.append(node('p',n.body),convert);list.append(row);cursor=n.id;
+   }
+   status.textContent=list.childElementCount?'':'Здесь появятся твои заметки.';
+   more.hidden=!data.more;
+  }catch(e){if(version===revision){status.textContent=e.message;more.hidden=false}}
+  finally{if(version===revision)more.disabled=false}
+ }
+ function switchView(show){
+  revision++;history=show;compose.hidden=show;list.hidden=!show;more.hidden=true;status.textContent='';
+  name.textContent=show?'Мои заметки':'Быстрая заметка';toggle.textContent=show?'Новая':'Мои заметки';
+  if(show){cursor=null;list.replaceChildren();void loadPage()}else area.focus();
+ }
+ compose.append(area,save);d.append(compose,list,more,status);
+ d.showModal();switchView(false);
+}
 if ('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 let pwaPollingStarted=false;
 function launchPlanner(){if(!authorized())return;refresh();if(!pwaPollingStarted){pwaPollingStarted=true;setInterval(()=>{if(!authorized())return;refreshPlansDay();if(canPoll()){void pollChanges();void psCheckUpdate()}},SYNC_INTERVAL_MS)}}

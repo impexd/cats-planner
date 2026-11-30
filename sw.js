@@ -1,6 +1,6 @@
 /* Static shell only: never cache authenticated API requests or callback URLs. */
-const CACHE='cats-planner-shell-121';
-const REQUIRED=['./index.html','./style.css?v=121','./app.js?v=121','./standalone.js?v=121','./config.js?v=121','./manifest.json','./assets/planner-icon-192.png','./assets/planner-icon-512.png','./assets/planner-icon-180.png'];
+const CACHE='cats-planner-shell-124';
+const REQUIRED=['./index.html','./style.css?v=124','./app.js?v=124','./standalone.js?v=124','./config.js?v=124','./manifest.json','./assets/planner-icon-192.png','./assets/planner-icon-512.png','./assets/planner-icon-180.png'];
 const OPTIONAL=['./assets/dreamy-theme-reference.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(REQUIRED);for(const f of OPTIONAL)try{await c.add(f)}catch{}await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('cats-planner-shell-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
