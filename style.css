@@ -733,3 +733,28 @@ html[data-interface=win98] body #categories .tile:is([data-kind=task],[data-kind
 html[data-interface=win98] body #categories .tile:is([data-kind=task],[data-kind=wish],[data-kind=movie],[data-kind=shopping],[data-kind=place],[data-kind=idea]) .tile-icon>*{display:none!important}
 html[data-interface=win98] body #categories .tile:is([data-kind=movie],[data-kind=shopping]){--sprite-y:-218px}
 html[data-interface=win98] body #categories .tile:is([data-kind=place],[data-kind=idea]){--sprite-y:-270px}
+
+/* Desktop style controls from the Windows 98 home reference. */
+html[data-interface=win98] body #home .home-search{display:flex;align-items:stretch;gap:3px;padding:0;margin:9px 0 12px;border:0!important;background:transparent!important;box-shadow:none!important;min-height:42px}
+html[data-interface=win98] body #homeSearchIcon{display:grid;place-items:center;flex:0 0 42px;width:42px;background:#c0c0c0 url(win98-search.svg) center/30px 30px no-repeat;box-shadow:var(--raised)}
+html[data-interface=win98] body #homeSearchIcon .line-icon{display:none}
+html[data-interface=win98] body #home .home-search input{height:42px;min-height:42px;margin:0;padding:7px 10px!important;border:0!important;border-radius:0!important;background:#fff!important;box-shadow:var(--sunken)!important;font-size:15px;line-height:1.2}
+html[data-interface=win98] body #home .home-search #clearHomeSearch:not([hidden]){width:42px;min-width:42px;padding:0;font-size:24px}
+html[data-interface=win98] body #home .section-head{min-height:43px;gap:6px;margin:14px 0 4px;padding:4px 5px 4px 8px!important;flex-wrap:nowrap;box-shadow:var(--raised)}
+html[data-interface=win98] body #home .section-head h2{display:flex;align-items:center;gap:6px;min-width:0;font-size:clamp(16px,5.2vw,22px);white-space:nowrap;line-height:1.1}
+html[data-interface=win98] body #home .section-head h2::before{content:"";display:block;flex:0 0 26px;width:26px;height:26px;background:url(win98-folder.svg) center/contain no-repeat;image-rendering:pixelated}
+html[data-interface=win98] body #home .section-head .category-tools{gap:3px;margin:0}
+html[data-interface=win98] body #home .section-head .category-tools>button{width:34px!important;min-width:34px!important;height:32px!important;min-height:32px!important;flex:0 0 34px!important;padding:0!important;background:#c0c0c0!important;box-shadow:var(--raised)!important}
+html[data-interface=win98] body #home .section-head .category-tools>button:is(:active,[aria-pressed=true]){box-shadow:var(--sunken)!important}
+html[data-interface=win98] body #home .section-head .category-tools>.ps-quick svg{display:none!important}
+html[data-interface=win98] body #home .section-head .category-tools>.ps-quick::after{content:"+";font:bold 30px/1 Tahoma,Arial,sans-serif;color:#111;transform:translateY(-2px)}
+html[data-interface=win98] body nav{width:min(calc(100% - 8px),540px);bottom:calc(3px + var(--safe-bottom));padding:4px!important;gap:3px!important;background:#c0c0c0!important;border:0!important;border-radius:0!important;box-shadow:var(--raised)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-interface=win98] body nav button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:48px;height:48px;padding:3px 4px!important;border-radius:0!important;background:#c0c0c0!important;box-shadow:var(--raised)!important;color:#111!important}
+html[data-interface=win98] body nav button.selected{background:#dedede!important;box-shadow:var(--sunken)!important}
+html[data-interface=win98] body nav button .nav-cap{display:block;width:22px;height:22px;min-width:22px;flex:0 0 22px;background:center/22px 22px no-repeat!important;image-rendering:pixelated}
+html[data-interface=win98] body nav button[data-page=home] .nav-cap{background-image:url(win98-home.svg)!important}
+html[data-interface=win98] body nav button[data-page=calendar] .nav-cap{background-image:url(win98-calendar.svg)!important}
+html[data-interface=win98] body nav button[data-page=stats] .nav-cap{background-image:url(win98-stats.svg)!important}
+html[data-interface=win98] body nav button[data-page=more] .nav-cap{background-image:url(win98-more.svg)!important}
+html[data-interface=win98] body nav button .nav-cap svg{display:none!important}
+html[data-interface=win98] body nav button span{display:block;min-width:0;font-size:clamp(9px,2.4vw,12px);line-height:1.1;letter-spacing:-.03em;white-space:nowrap;overflow:visible;text-overflow:clip;color:#111!important}
