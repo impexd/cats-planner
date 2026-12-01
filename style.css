@@ -640,3 +640,76 @@ html[data-interface=win98] body nav{gap:3px;padding:4px;border:0}
 html[data-interface=win98] body nav .nav-cap{background:transparent!important}
 html[data-interface=win98] body .quick-note-fab{box-shadow:var(--raised)!important}
 html[data-interface=win98] body .interface-modes [aria-pressed=true]{outline:1px dotted #111;outline-offset:-5px}
+
+/* Windows 98 mode: complete window chrome and readable content. */
+html[data-interface=win98] body{--soft-progress:#000080;--confirm-danger:#800000}
+html[data-interface=win98] body #plannerScroll>header{gap:4px;box-sizing:border-box;min-width:0}
+html[data-interface=win98] body #plannerScroll>header>div:first-child{flex:1;min-width:0}
+html[data-interface=win98] body #plannerScroll>header h1{font-size:clamp(19px,5.5vw,27px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-interface=win98] body #plannerScroll>header .ps-profiles{width:48px;min-width:48px;flex:0 0 48px;max-width:48px;margin:0 3px 0 0;overflow:hidden;box-sizing:border-box}
+html[data-interface=win98] body #plannerScroll>header .ps-avatar{width:27px;height:27px;min-width:27px;border:1px solid white}
+html[data-interface=win98] body #plannerScroll>header #inboxBell{width:34px;min-width:34px;height:34px;flex:0 0 34px}
+html[data-interface=win98] body #unreadBadge{background:#800000;color:white;border:1px solid white}
+
+html[data-interface=win98] body #categories .tile-icon{display:grid;place-items:center;flex:0 0 48px;width:48px!important;height:48px!important;min-width:48px;margin:0 auto 6px!important;padding:0!important;box-sizing:border-box;color:#111!important;background-color:#fff!important}
+html[data-interface=win98] body #categories .tile-icon .line-icon{display:block;width:36px;height:36px;color:#000080;filter:none}
+html[data-interface=win98] body #categories .tile[data-kind=travel] .tile-icon{background:#fff url(win98-travel.svg) center/38px 38px no-repeat!important}
+html[data-interface=win98] body #categories .tile[data-glyph=food] .tile-icon{background:#fff url(win98-food.svg) center/38px 38px no-repeat!important}
+html[data-interface=win98] body #categories .tile:is([data-kind=travel],[data-glyph=food]) .tile-icon>*{visibility:hidden}
+html[data-interface=win98] body #categories:not(.list-mode) .tile-open{align-items:center!important;justify-content:flex-start;text-align:center;padding-top:16px}
+html[data-interface=win98] body #categories:not(.list-mode) .tile-content{min-width:0;width:100%;text-align:center}
+html[data-interface=win98] body #categories.list-mode .tile-icon{margin:0 8px 0 0!important}
+
+html[data-interface=win98] body #todayWidget>.clean-widget{padding:0!important;background:#c0c0c0!important;box-shadow:var(--raised)!important;border:0!important;overflow:hidden}
+html[data-interface=win98] body #todayWidget>.clean-widget>summary{min-height:36px;padding:5px 9px!important;background:linear-gradient(90deg,#000080,#0c64a6)!important;color:white!important;font-weight:700;box-sizing:border-box}
+html[data-interface=win98] body #todayWidget>.clean-widget>summary .line-icon{color:white!important}
+html[data-interface=win98] body #todayWidget>.clean-widget>summary::after{content:'▴';display:grid;place-items:center;width:22px;height:22px;min-width:22px;background:#c0c0c0;color:#111;box-shadow:var(--raised);font-size:13px}
+html[data-interface=win98] body #todayWidget>.clean-widget:not([open])>summary::after{content:'▾'}
+html[data-interface=win98] body #todayWidget .widget-body{padding:8px 9px 10px}
+html[data-interface=win98] body #todayWidget .hf5-plan-date{color:#333;filter:none;opacity:1}
+html[data-interface=win98] body #todayWidget .hf4-record{background:#fff!important;box-shadow:var(--sunken)!important;padding:7px!important;margin:6px 0!important}
+html[data-interface=win98] body #todayWidget .record-title{background:transparent!important;box-shadow:none!important;padding:4px!important;text-align:left}
+html[data-interface=win98] body #todayWidget :is(.record-check,.record-menu){background:#c0c0c0!important;box-shadow:var(--raised)!important}
+html[data-interface=win98] body #todayWidget .hf4-record-meta{color:#333}
+
+html[data-interface=win98] body #calendar #days>small{color:#222!important;font-weight:700}
+html[data-interface=win98] body #calendar .calendar-day{color:#111!important}
+html[data-interface=win98] body #calendar .calendar-day .day-number{border:0!important;border-radius:0!important;color:#111!important;background:transparent!important;box-shadow:none!important}
+html[data-interface=win98] body #calendar .calendar-day.today .day-number{outline:2px solid #000080;outline-offset:-3px}
+html[data-interface=win98] body #calendar .calendar-day.chosen{background:#dedede!important;box-shadow:var(--sunken)!important}
+html[data-interface=win98] body #calendar .calendar-day .event-dot{background:#000080!important}
+html[data-interface=win98] body #events .screen-heading{margin:14px 0 0;padding:7px 10px;background:linear-gradient(90deg,#000080,#0c64a6);color:white;min-height:38px;box-sizing:border-box}
+html[data-interface=win98] body #events .screen-heading :is(h2,h3,small){color:white!important;margin:0;font-weight:700;letter-spacing:0}
+html[data-interface=win98] body #events .schedule{margin:0 0 14px;padding:8px;background:#c0c0c0!important;box-shadow:var(--raised)!important}
+html[data-interface=win98] body #events .schedule-row{grid-template-columns:58px minmax(0,1fr);gap:6px;align-items:stretch;padding:5px 0}
+html[data-interface=win98] body #events .schedule-time{font-size:12px;color:#222;padding:7px 3px;overflow-wrap:anywhere}
+html[data-interface=win98] body #events .schedule-bar{display:none}
+html[data-interface=win98] body #events .schedule-row .hf4-record{background:#fff!important;box-shadow:var(--sunken)!important;padding:7px!important;min-width:0}
+html[data-interface=win98] body #events .schedule-row .record-title{background:transparent!important;box-shadow:none!important;text-align:left;padding:3px!important}
+html[data-interface=win98] body #events .schedule-row :is(.record-check,.record-menu){background:#c0c0c0!important;box-shadow:var(--raised)!important;width:30px;min-width:30px;height:34px}
+html[data-interface=win98] body #events .schedule-row .hf4-record-meta{color:#333}
+
+html[data-interface=win98] body #stats :is(.stats-overview,.activity-chart,.completed-history-link){color:#111!important}
+html[data-interface=win98] body #stats :is(.stats-overview,.activity-chart,.completed-history-link) :is(small,.meta,p){color:#303030!important;opacity:1}
+html[data-interface=win98] body #stats .stats-ring>div{background:#e5e5e5;color:#111}
+html[data-interface=win98] body #stats .activity-col i{background:#000080;opacity:1;border-radius:0}
+html[data-interface=win98] body #stats .completed-history-link .line-icon{color:#000080}
+
+html[data-interface=win98] body #moreContent .more-tile{background:#c0c0c0!important;color:#111!important;box-shadow:var(--raised)!important}
+html[data-interface=win98] body #moreContent .more-symbol{width:38px;height:38px;min-width:38px;border-radius:0!important;background:#e6e6e6;box-shadow:var(--sunken);color:#000080}
+html[data-interface=win98] body #moreContent .more-symbol .line-icon{color:#000080!important;filter:none}
+html[data-interface=win98] body #moreContent .more-tile :is(strong,small){color:#111!important;opacity:1}
+html[data-interface=win98] body #moreContent .hf-mascots{color:#333}
+
+html[data-interface=win98] body dialog.glass-confirm.confirm-sheet{background:#c0c0c0!important;color:#111!important;border:0!important;border-radius:0!important;box-shadow:var(--raised),0 12px 32px #0005!important;backdrop-filter:none!important}
+html[data-interface=win98] body .confirm-sheet .confirm-head{background:linear-gradient(90deg,#000080,#0c64a6)!important;color:white!important;margin:-10px -10px 0;padding:4px 8px;min-height:39px}
+html[data-interface=win98] body .confirm-sheet .confirm-head h2{color:white!important}
+html[data-interface=win98] body .confirm-sheet .confirm-close{width:30px!important;height:28px!important;min-width:30px!important;min-height:28px!important;border:0!important;border-radius:0!important;background:#c0c0c0!important;color:#111!important;box-shadow:var(--raised)!important;justify-self:end}
+html[data-interface=win98] body .confirm-sheet .confirm-mark{border-radius:0;background:#e5e5e5!important;color:#000080!important;box-shadow:var(--sunken)}
+html[data-interface=win98] body .confirm-sheet .confirm-mark.is-danger{color:#800000!important}
+html[data-interface=win98] body .confirm-sheet :is(.confirm-title,.confirm-subject,.confirm-detail,.confirm-status){color:#111!important}
+html[data-interface=win98] body .confirm-sheet .confirm-actions{border-top:1px solid #808080}
+html[data-interface=win98] body .confirm-sheet .confirm-actions .confirm-button{border:0!important;border-radius:0!important;background:#c0c0c0!important;color:#111!important;box-shadow:var(--raised)!important}
+html[data-interface=win98] body .confirm-sheet .confirm-actions .confirm-button:is(:active,:focus-visible){box-shadow:var(--sunken)!important}
+html[data-interface=win98] body .confirm-sheet .confirm-actions .confirm-button.is-danger{color:#800000!important;font-weight:700}
+html[data-interface=win98] body .glass-confirm .hf6-confirm-delete{background:#c0c0c0!important;color:#800000!important;border:0!important;border-radius:0!important;box-shadow:var(--raised)!important}
