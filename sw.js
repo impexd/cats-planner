@@ -1,6 +1,6 @@
 /* Static shell only: never cache authenticated API requests or callback URLs. */
-const CACHE='cats-planner-shell-128';
-const REQUIRED=['./win98-art.png','./win98-travel.svg','./win98-food.svg','./win98-archive.svg','./win98-trash.svg','./win98-settings.svg','./index.html','./style.css?v=128','./app.js?v=128','./standalone.js?v=128','./config.js?v=128','./manifest.json','./assets/planner-icon-192.png','./assets/planner-icon-512.png','./assets/planner-icon-180.png'];
+const CACHE='cats-planner-shell-129';
+const REQUIRED=['./win98-art.png','./win98-travel.svg','./win98-food.svg','./win98-archive.svg','./win98-trash.svg','./win98-settings.svg','./index.html','./style.css?v=129','./app.js?v=129','./standalone.js?v=129','./config.js?v=129','./manifest.json','./assets/planner-icon-192.png','./assets/planner-icon-512.png','./assets/planner-icon-180.png'];
 const OPTIONAL=['./assets/dreamy-theme-reference.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(REQUIRED);for(const f of OPTIONAL)try{await c.add(f)}catch{}await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('cats-planner-shell-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));

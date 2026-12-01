@@ -726,3 +726,10 @@ html[data-interface=win98] body #moreContent .more-tile[data-icon=archive] .more
 html[data-interface=win98] body #moreContent .more-tile[data-icon=trash] .more-symbol{background-image:url(win98-trash.svg)!important}
 html[data-interface=win98] body #moreContent .more-tile[data-icon=settings] .more-symbol{background-image:url(win98-settings.svg)!important}
 html[data-interface=win98] body #moreContent .more-symbol .line-icon{visibility:hidden}
+
+/* Show only the picture from the reference sheet; its captions are drawn into the PNG. */
+html[data-interface=win98] body #categories .tile:is([data-kind=task],[data-kind=wish],[data-kind=movie],[data-kind=shopping],[data-kind=place],[data-kind=idea]) .tile-icon{background:#fff!important}
+html[data-interface=win98] body #categories .tile:is([data-kind=task],[data-kind=wish],[data-kind=movie],[data-kind=shopping],[data-kind=place],[data-kind=idea]) .tile-icon::before{content:"";display:block;width:48px;height:40px;background:#fff url(win98-art.png) var(--sprite-x) var(--sprite-y)/256px 384px no-repeat;image-rendering:pixelated}
+html[data-interface=win98] body #categories .tile:is([data-kind=task],[data-kind=wish],[data-kind=movie],[data-kind=shopping],[data-kind=place],[data-kind=idea]) .tile-icon>*{display:none!important}
+html[data-interface=win98] body #categories .tile:is([data-kind=movie],[data-kind=shopping]){--sprite-y:-218px}
+html[data-interface=win98] body #categories .tile:is([data-kind=place],[data-kind=idea]){--sprite-y:-270px}
