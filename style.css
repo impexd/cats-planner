@@ -713,3 +713,16 @@ html[data-interface=win98] body .confirm-sheet .confirm-actions .confirm-button{
 html[data-interface=win98] body .confirm-sheet .confirm-actions .confirm-button:is(:active,:focus-visible){box-shadow:var(--sunken)!important}
 html[data-interface=win98] body .confirm-sheet .confirm-actions .confirm-button.is-danger{color:#800000!important;font-weight:700}
 html[data-interface=win98] body .glass-confirm .hf6-confirm-delete{background:#c0c0c0!important;color:#800000!important;border:0!important;border-radius:0!important;box-shadow:var(--raised)!important}
+
+/* Calendar appointments use the full window width at phone sizes. */
+html[data-interface=win98] body #events .schedule-row{display:flex;flex-direction:column;gap:4px;padding:8px 0}
+html[data-interface=win98] body #events .schedule-time{align-self:flex-start;display:inline-block;padding:2px 6px;background:#dedede;color:#111;box-shadow:var(--sunken);font-size:12px;line-height:1.35;overflow-wrap:normal}
+html[data-interface=win98] body #events .schedule-row .hf4-record{width:100%;box-sizing:border-box}
+html[data-interface=win98] body #events .schedule-row .record-head{gap:4px}
+
+/* Pixel icons match the category shortcuts and stay legible on gray tiles. */
+html[data-interface=win98] body #moreContent .more-symbol{background:#fff center/30px 30px no-repeat!important;box-shadow:var(--sunken)}
+html[data-interface=win98] body #moreContent .more-tile[data-icon=archive] .more-symbol{background-image:url(win98-archive.svg)!important}
+html[data-interface=win98] body #moreContent .more-tile[data-icon=trash] .more-symbol{background-image:url(win98-trash.svg)!important}
+html[data-interface=win98] body #moreContent .more-tile[data-icon=settings] .more-symbol{background-image:url(win98-settings.svg)!important}
+html[data-interface=win98] body #moreContent .more-symbol .line-icon{visibility:hidden}
