@@ -600,3 +600,43 @@ dialog.quick-note-sheet textarea:focus{outline:2px solid var(--accent);outline-o
 .hf-mascots svg[role=button]{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .hf-mascots .heart-status{font-size:14px;color:var(--text);margin:6px 0}
 @media(max-width:600px){dialog.quick-note-sheet[open]{position:fixed;top:auto;bottom:0;margin:0 auto;width:100%;max-width:100%;max-height:var(--planner-vv-height,90dvh);border-radius:24px 24px 0 0;padding-bottom:max(16px,var(--safe-bottom))}}
+
+/* Interface modes are separate from the profile's colour palette. */
+.interface-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:5px}
+.interface-modes button[aria-pressed=true]{border:2px solid var(--accent);font-weight:bold}
+html[data-interface=win98]{color-scheme:light;background:#008080}
+html[data-interface=win98] body{
+ --bg:#c0c0c0;--card:#c0c0c0;--card-strong:#c0c0c0;--text:#111;--muted:#393939;--accent:#000080;--on:#fff;--glass:#c0c0c0;--glass-border:#808080;--border:#808080;--corner:0px;--danger:#800000;
+ --raised:inset 1px 1px white,inset -1px -1px #222,inset 2px 2px #dfdfdf,inset -2px -2px #808080;
+ --sunken:inset 1px 1px #555,inset -1px -1px white,inset 2px 2px #999;
+ color:#111;background:#c0c0c0;font-family:Tahoma,"MS Sans Serif",Arial,sans-serif
+}
+html[data-interface=win98] body .sky{background:#c0c0c0!important}
+html[data-interface=win98] body .sky::before,html[data-interface=win98] body .sky::after{display:none}
+html[data-interface=win98] body :is(button,input,textarea,select,dialog,nav,.tile,.entry,.glass-group,.settings-grouped,.home-search,.calendar-glass,.editor-glass-group,.pwa-panel,.period-tabs,.confirm-content,.tile-icon,.settings-symbol,.nav-cap,.lg-picker-list){border-radius:0!important;font-family:inherit}
+html[data-interface=win98] body :is(dialog,nav,.entry,.glass-group,.settings-grouped,.editor-glass-group,.pwa-panel,.calendar-glass,.period-tabs){background:#c0c0c0!important;color:#111;backdrop-filter:none!important;box-shadow:var(--raised)!important}
+html[data-interface=win98] body button{background:#c0c0c0!important;color:#111!important;border:0!important;box-shadow:var(--raised)!important;text-shadow:none}
+html[data-interface=win98] body button:is(:active,[aria-pressed=true],[aria-current=page]),html[data-interface=win98] body nav button.active{box-shadow:var(--sunken)!important;background:#dedede!important}
+html[data-interface=win98] body :focus-visible{outline:2px dotted #000080;outline-offset:-3px}
+html[data-interface=win98] body :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea,select,.home-search){background:#fff!important;color:#111!important;box-shadow:var(--sunken)!important}
+html[data-interface=win98] body input::placeholder,html[data-interface=win98] body textarea::placeholder{color:#555}
+html[data-interface=win98] body #plannerScroll>header,html[data-interface=win98] body :is(.editor-heading,.quick-note-header,.confirm-head,#home .section-head){background:linear-gradient(90deg,#000080,#0c64a6)!important;color:white!important;border-radius:0;padding:6px 9px}
+html[data-interface=win98] body #plannerScroll>header :is(h1,small),html[data-interface=win98] body :is(.editor-heading,.quick-note-header,.confirm-head,.section-head) h2{color:white}
+html[data-interface=win98] body #home::before{content:'';display:block;width:100%;aspect-ratio:6.1;margin:4px 0 8px;background:#68649e url(win98-art.png) center 8.5% / 101.5% auto no-repeat;image-rendering:pixelated;box-shadow:var(--sunken)}
+html[data-interface=win98] body #categories{background:white;box-shadow:var(--sunken);padding:6px;gap:4px}
+html[data-interface=win98] body #categories :is(.tile,.tile-open){background:white!important;color:#111!important;border:0;box-shadow:none!important}
+html[data-interface=win98] body #categories .tile-content small{color:#484848}
+html[data-interface=win98] body #categories:not(.list-mode) .tile-open{align-items:center;text-align:center}
+html[data-interface=win98] body #categories .mini-btn{background:transparent!important;box-shadow:none!important}
+html[data-interface=win98] .tile[data-kind=task]{--sprite-x:-47px;--sprite-y:-161px}
+html[data-interface=win98] .tile[data-kind=wish]{--sprite-x:-157px;--sprite-y:-161px}
+html[data-interface=win98] .tile[data-kind=movie]{--sprite-x:-47px;--sprite-y:-215px}
+html[data-interface=win98] .tile[data-kind=shopping]{--sprite-x:-157px;--sprite-y:-215px}
+html[data-interface=win98] .tile[data-kind=place]{--sprite-x:-47px;--sprite-y:-272px}
+html[data-interface=win98] .tile[data-kind=idea]{--sprite-x:-157px;--sprite-y:-272px}
+html[data-interface=win98] #categories .tile:is([data-kind=task],[data-kind=wish],[data-kind=movie],[data-kind=shopping],[data-kind=place],[data-kind=idea]) .tile-icon{background:white url(win98-art.png) var(--sprite-x) var(--sprite-y)/256px 384px no-repeat!important;width:48px;height:40px;padding:0;box-shadow:none;image-rendering:pixelated}
+html[data-interface=win98] #categories .tile:is([data-kind=task],[data-kind=wish],[data-kind=movie],[data-kind=shopping],[data-kind=place],[data-kind=idea]) .tile-icon>*{visibility:hidden}
+html[data-interface=win98] body nav{gap:3px;padding:4px;border:0}
+html[data-interface=win98] body nav .nav-cap{background:transparent!important}
+html[data-interface=win98] body .quick-note-fab{box-shadow:var(--raised)!important}
+html[data-interface=win98] body .interface-modes [aria-pressed=true]{outline:1px dotted #111;outline-offset:-5px}
