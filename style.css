@@ -795,3 +795,17 @@ dialog.fuggler-sheet{position:fixed;inset:auto 0 calc(82px + var(--safe-bottom))
 .fuggler-spark{position:absolute;z-index:2;color:#ffe3a1;font-size:27px;text-shadow:0 0 13px #ffce83b0}.fuggler-spark-left{left:22%;top:54px}.fuggler-spark-right{right:18%;top:89px}
 html[data-interface=win98] body dialog.fuggler-sheet{border-radius:0;background:#c0c0c0;color:#111;box-shadow:var(--raised);-webkit-backdrop-filter:none;backdrop-filter:none}
 html[data-interface=win98] body .fuggler-handle{background:#808080}html[data-interface=win98] body .fuggler-sheet p{color:#333}html[data-interface=win98] body .fuggler-sheet .fuggler-close{border-radius:0;background:#c0c0c0;color:#111;box-shadow:var(--raised)}
+
+dialog.secret-message-sheet{box-sizing:border-box;width:min(460px,calc(100vw - 24px));max-width:none;max-height:var(--planner-vv-height,90dvh);padding:12px 16px calc(16px + var(--safe-bottom));overflow:auto;border:1px solid var(--glass-border);border-radius:26px;background:color-mix(in srgb,var(--card-strong) 96%,var(--bg));color:var(--text);box-shadow:0 22px 70px #0b092875;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.secret-message-sheet::backdrop{background:#18122e70;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.secret-message-handle{width:38px;height:4px;margin:0 auto 5px;border-radius:4px;background:var(--muted);opacity:.6}
+.secret-message-sheet .editor-heading{margin:0 0 4px}.secret-message-sheet .editor-heading h2{font-size:20px}
+.secret-message-recipient{margin:0 0 14px;color:var(--muted);font-size:14px;text-align:center}
+.secret-message-sheet textarea{display:block;width:100%;min-height:110px;max-height:35dvh;margin:0 0 10px;padding:13px 14px;resize:vertical;font-size:16px;line-height:1.4}
+.secret-message-sheet #secretMessageStatus{min-height:1.2em;margin:0 0 10px;font-size:13px}.secret-message-sheet #secretMessageStatus:empty{display:none}
+.secret-message-sheet button.wide{min-height:46px}
+@media(max-width:600px){dialog.secret-message-sheet[open]{position:fixed;top:auto;bottom:0;margin:0 auto;width:100%;max-height:var(--planner-vv-height,90dvh);border-radius:24px 24px 0 0}}
+html[data-interface=win98] body dialog.secret-message-sheet{border-radius:0;background:#c0c0c0;color:#111;box-shadow:var(--raised);-webkit-backdrop-filter:none;backdrop-filter:none}html[data-interface=win98] body .secret-message-recipient,html[data-interface=win98] body .secret-message-sheet #secretMessageStatus{color:#333}
+.hf-mascots .hf-mascots-caption{display:block;width:100%;min-height:44px;margin:0 auto;padding:8px 4px;border:0;border-radius:0;background:transparent!important;box-shadow:none!important;color:var(--muted);font-size:inherit;font-weight:400;text-align:center}
+.hf-mascots .hf-mascots-caption:focus-visible{text-decoration:underline;outline:2px solid var(--accent);outline-offset:2px}
+html[data-interface=win98] body .hf-mascots .hf-mascots-caption{color:#333;box-shadow:none!important}

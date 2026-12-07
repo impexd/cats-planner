@@ -1,1 +1,2 @@
 window.PLANNER_API = "https://qcazfgkulranlliypmsw.supabase.co/functions/v1/planner";
+window.PLANNER_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFjYXpmZ2t1bHJhbmxsaXlwbXN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2MTkzNDAsImV4cCI6MjExMTE5NTM0MH0.hxp7egC1D8BcTpF4ILSorRIF4AWA-qcz-nlMgyzl2t8";
